@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>MediScribe IA - Prototype</title>
+    <script src='https://unpkg.com/vue@3/dist/vue.global.js'></script>
+</head>
+<body>
+    <div id='app' class="app">
+        <h1>🩺 MediScribe IA</h1>
+        
+        <div class="controls">
+            <button @click="startRec" :disabled="recording" class="btn-red">🔴 Démarrer la consultation</button>
+            <button @click="stopRec" :disabled="!recording">⏹️ Arrêter</button>
+            <p v-if="recording">Enregistrement en cours...</p>
+        </div>
+
+        <hr>
+
+        <div class="form-group">
+            <h3>Compte-rendu (Simulation)</h3>
+            <label>Symptômes :</label>
+            <textarea v-model="form.symptomes" placeholder="Ex: Toux, fièvre..."></textarea>
+            
+            <label>Diagnostic :</label>
+            <textarea v-model="form.diagnostic"></textarea>
+            
+            <label>Ordonnance :</label>
+            <textarea v-model="form.ordonnance"></textarea>
+            
+            <button @click="saveConsultation" class="btn-green">Sauvegarder la consultation</button>
+        </div>
+
+        <hr>
+
+        <h3>Historique des consultations</h3>
+        <ul>
+            <li v-for='c in history' :key="c.id">
+                Consultation #{{c.id}} - {{c.diagnostic || 'Pas de diagnostic'}}
+            </li>
+        </ul>
+    </div>    
+
+    <script>
+        const { createApp } = Vue;
+        createApp({
+            data() {
+                return {
+                    history: [],
+                    recording: false,
+                    mediaRecorder: null,
+                    audioBlob: null,
+                    form: { symptomes: '', diagnostic: '', ordonnance: '' }
+                }
+            },
+            methods: {
+                async loadHistory() {
+                    const res = await fetch('http://localhost:5001/api/consultations');
+                    this.history = await res.json();
+                },
+                async startRec() {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    this.mediaRecorder = new MediaRecorder(stream);
+                    let chunks = [];
+                    this.mediaRecorder.ondataavailable = e => chunks.push(e.data);
+                    this.mediaRecorder.onstop = () => {
+                        this.audioBlob = new Blob(chunks, { type: 'audio/wav' });
+                    };
+                    this.mediaRecorder.start();
+                    this.recording = true;
+                },
+                stopRec() {
+                    this.mediaRecorder.stop();
+                    this.recording = false;
+                },
+                async saveConsultation() {
+                    const formData = new FormData();
+                    if(this.audioBlob) formData.append('audio', this.audioBlob, 'consultation.wav');
+                    formData.append('symptomes', this.form.symptomes);
+                    formData.append('diagnostic', this.form.diagnostic);
+                    formData.append('ordonnance', this.form.ordonnance);
+
+                    await fetch('http://localhost:5000/api/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    // Reset
+                    this.form = { symptomes: '', diagnostic: '', ordonnance: '' };
+                    this.audioBlob = null;
+                    this.loadHistory();
+                }
+            },
+            mounted() { this.loadHistory(); }
+        }).mount('#app')
+    </script>
+
+    <style>
+        .app { max-width: 700px; margin: auto; font-family: 'Segoe UI', sans-serif; }
+        .form-group label { display: block; margin-top: 10px; font-weight: bold; }
+        textarea { width: 100%; height: 80px; margin-bottom: 10px; }
+        .btn-red { background: #ff4d4d; color: white; border: none; padding: 10px; cursor: pointer; }
+        .btn-green { background: #28a745; color: white; border: none; padding: 10px; width: 100%; }
+    </style>
+</body>
+</html>
