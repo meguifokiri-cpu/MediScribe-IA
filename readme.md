@@ -23,5 +23,15 @@ Aujourd'hui, un médecin passe en moyenne **30% à 50% de son temps** à rédige
 - **Base de données :** MySQL (Persistance des données patients)
 - **Conteneurisation :** Docker & Docker Compose (Déploiement simplifié)
 
+## 🛠️ Installation et Configuration
+
+## la marche à suivre pour installer ces dépendances ainsi que les variables d'environnement nécessaires
+
+- **creer un environnement virtuel a la racine du dossier backend** 
+- **Un environnement virtuel activé (`.venv`) :** installez les bibliothèques nécessaires : pip install flask python-dotenv azure-ai-transcription azure-core
+- **saisir ces packages azure-ai-transcription azure-identity dans le fichier requirement.txt et l'enregistrer a l'aide de cette commande pip install -r requirements.txt**
+- **creer un fichier .env a la racine du dossier backend:** saisir mes cles et points de terminaisons en les definissant comme suite: AZURE_SPEECH_ENDPOINT="<your-speech-endpoint>" ; AZURE_SPEECH_API_KEY="<your-api-key>"
+- **creer un fichier .gitignore(a la racine du dossier backend) pour ne pas exposer les ressources se trouvant dans le fichier .env**
+
 ## 👥 Membre du groupe
 * **MEGUIFO FOTSO Lareine** 

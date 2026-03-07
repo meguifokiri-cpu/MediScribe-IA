@@ -1,3 +1,7 @@
 flask
 flask-cors
 mysql-connector-python
+python-dotenv
+azure-ai-textanalytics
+azure-ai-transcription
+azure-identity

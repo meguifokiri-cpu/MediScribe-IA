@@ -4,7 +4,7 @@ services:
     image: mysql:8
     container_name: mediscribe-db
     environment:
-      MYSQL_DATABASE: fullstack
+      MYSQL_DATABASE: mediscribe
       MYSQL_USER: user
       MYSQL_PASSWORD: password
       MYSQL_ROOT_PASSWORD: root
@@ -19,7 +19,7 @@ services:
       - db-fvuejs
     environment:
       DB_HOST: db-fvuejs
-      DB_NAME: fullstack
+      DB_NAME: mediscribe
       DB_USER: user
       DB_PASSWORD: password
       DB_PORT: 3306
